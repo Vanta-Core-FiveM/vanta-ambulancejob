@@ -161,6 +161,7 @@ local function hidePrompt()
 end
 
 CreateThread(function()
+    if Config.UseTarget then while GetResourceState('vanta-target') ~= 'started' do Wait(100) end end -- target points need it running
     Core.Functions.TriggerCallback('vanta-ambulancejob:server:Beds', function(list)
         for _, key in ipairs(list or {}) do taken[key] = true end
     end)

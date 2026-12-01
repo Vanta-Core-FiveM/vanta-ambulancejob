@@ -22,8 +22,8 @@ The down/dead screen and the menus use the Vanta UI. No PolyZone, qb-menu or pro
 
 ### Optional
 
-- [vanta-target](https://github.com/Vanta-Core-FiveM/vanta-target): with `setr UseTarget true`, desks, beds and
-  EMS points use target instead of [E] prompts
+- [vanta-target](https://github.com/Vanta-Core-FiveM/vanta-target): desks, beds, EMS points, garages and
+  elevators use target. Without it, or with `setr UseTarget false`, they use [E] prompts
 - [vanta-phone](https://github.com/Vanta-Core-FiveM/vanta-phone): hospital bills arrive as a text
 - [vanta-banking](https://github.com/Vanta-Core-FiveM/vanta-banking), or another banking resource with an `AddMoney(account, amount, reason)` export (`Config.BankingResource`): bills go to
   the `ambulance` society account. Without one they're just taken from the patient.

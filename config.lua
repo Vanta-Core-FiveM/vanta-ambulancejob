@@ -1,5 +1,5 @@
 Config = {}
-Config.UseTarget = GetConvar('UseTarget', 'false') == 'true' -- Use vanta-target interactions (set `setr UseTarget true` in server.cfg rather than changing this)
+Config.UseTarget = GetConvar('UseTarget', 'true') ~= 'false' and GetResourceState('vanta-target') ~= 'missing' -- vanta-target interactions (on by default; `setr UseTarget false` in server.cfg for [E] prompts)
 Config.MinimalDoctors = 2              -- With this many EMS on duty, hospital check-in calls a doctor instead of treating you
 Config.DocCooldown = 1                 -- Minutes between doctor calls from a check-in desk
 Config.WipeInventoryOnRespawn = false  -- true: respawning at the hospital (after dying) takes everything you carry

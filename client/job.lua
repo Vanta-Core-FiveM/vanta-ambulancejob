@@ -181,7 +181,7 @@ local function zone(center, size, textFn, action, needDuty)
     end)
 end
 
-local function target(name, center, size, label, icon, action, needDuty)
+local function target(name, center, size, label, icon, action, needDuty, distance)
     exports['vanta-target']:AddBoxZone(name, vector3(center.x, center.y, center.z), size, size, { name = name, heading = -20, minZ = center.z - 2, maxZ = center.z + 2 }, {
         options = { {
             icon = icon,
@@ -189,11 +189,12 @@ local function target(name, center, size, label, icon, action, needDuty)
             action = function() CreateThread(action) end,
             canInteract = function() return isEms() and (not needDuty or onDuty) end,
         } },
-        distance = 2.0,
+        distance = distance or 2.0,
     })
 end
 
 CreateThread(function()
+    if Config.UseTarget then while GetResourceState('vanta-target') ~= 'started' do Wait(100) end end -- target points need it running
     local L = Config.Locations
     for i, v in ipairs(L['duty']) do
         if Config.UseTarget then target('vanta_ems_duty' .. i, v, 1.5, Lang:t('text.duty'), 'fas fa-clipboard', toggleDuty, false)
@@ -204,11 +205,16 @@ CreateThread(function()
         if Config.UseTarget then target('vanta_ems_stash' .. i, v, 1.0, Lang:t('text.pstash'), 'fas fa-box', open, true)
         else zone(v, 1.0, function() return Lang:t('text.pstash_button') end, open, true) end
     end
-    for _, v in ipairs(L['vehicle']) do
-        zone(v, 5.0, function() return Lang:t('text.veh_button') end, function() storeOrOpen(false) end, true)
+    -- garage spots: target the spot on foot to take one out, or from the driver's seat to store it
+    for i, v in ipairs(L['vehicle']) do
+        local action = function() storeOrOpen(false) end
+        if Config.UseTarget then target('vanta_ems_vehicle' .. i, v, 5.0, Lang:t('text.veh'), 'fas fa-truck-medical', action, true, 4.0)
+        else zone(v, 5.0, function() return Lang:t('text.veh_button') end, action, true) end
     end
-    for _, v in ipairs(L['helicopter']) do
-        zone(v, 5.0, function() return Lang:t('text.heli_button') end, function() storeOrOpen(true) end, true)
+    for i, v in ipairs(L['helicopter']) do
+        local action = function() storeOrOpen(true) end
+        if Config.UseTarget then target('vanta_ems_heli' .. i, v, 5.0, Lang:t('text.heli'), 'parachute', action, true, 4.0)
+        else zone(v, 5.0, function() return Lang:t('text.heli_button') end, action, true) end
     end
     for _, v in ipairs(L['roof']) do
         local down = function() local i = nearestIndex(L['roof']) if L['main'][i] then teleport(L['main'][i]) end end
