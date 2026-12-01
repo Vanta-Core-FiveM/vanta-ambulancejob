@@ -2,7 +2,7 @@ Config = {}
 Config.UseTarget = GetConvar('UseTarget', 'false') == 'true' -- Use vanta-target interactions (set `setr UseTarget true` in server.cfg rather than changing this)
 Config.MinimalDoctors = 2              -- With this many EMS on duty, hospital check-in calls a doctor instead of treating you
 Config.DocCooldown = 1                 -- Minutes between doctor calls from a check-in desk
-Config.WipeInventoryOnRespawn = true   -- Respawning at the hospital (after dying) takes everything you carry
+Config.WipeInventoryOnRespawn = false  -- true: respawning at the hospital (after dying) takes everything you carry
 Config.RespawnAtNearestHospital = true -- Respawn at the closest hospital (otherwise the first one)
 Config.Helicopter = 'polmav'           -- Helicopter model EMS can take from the helipads
 Config.BillCost = 2000                 -- Bill for checking in or respawning at a hospital (taken from the bank)

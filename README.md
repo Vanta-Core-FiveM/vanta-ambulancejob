@@ -5,7 +5,7 @@ Health, injuries, death and the EMS job for [Vanta Core](https://github.com/Vant
 - **Going down:** a hard hit puts you in last stand. You can be helped up, and after a while you can call
   for help (G). Bleed out and you die.
 - **Dying:** a timer runs, then holding E respawns you in a bed at the nearest hospital, for a bill. You
-  lose what you carried (configurable). Down or dead players stay that way after a relog.
+  keep your items (set `Config.WipeInventoryOnRespawn` to lose them). Down or dead players stay that way after a relog.
 - **Injuries:** wounds on each body part, bleeding, limping, blackouts. Bandages, IFAKs and painkillers.
 - **Hospitals:** check in at the desk to be treated for a bill (or a doctor is called when enough EMS are on
   duty), lie in a bed.
@@ -66,7 +66,7 @@ Also removed: the Medal.tv clip helper.
 lua tools/test_server.lua
 ```
 
-Runs the server code against fake natives (48 checks: dying and respawning, check-in, beds, revives,
+Runs the server code against fake natives (49 checks: dying and respawning, check-in, beds, revives,
 treatment, items, the locker, vehicles, alerts, admin commands).
 
 ## Credits

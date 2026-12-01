@@ -143,7 +143,7 @@ from(1, 'vanta-ambulancejob:server:Respawn')
 local bed = lastSent('vanta-ambulancejob:client:SendToBed', 1)
 check('respawn after the timer: in a hospital bed', bed and bed.args[3] == true)
 check('respawn bills the bank', A.PlayerData.money.bank == 5000 - Config.BillCost)
-check('respawn takes the inventory', cleared[1] == true)
+check('respawn keeps the inventory by default', cleared[1] == nil)
 check('respawn refills hunger and thirst', A.PlayerData.metadata.hunger == 100 and A.PlayerData.metadata.thirst == 100)
 advance(Config.AIHealTimer * 1000)
 check('healed in bed after the wait', A.PlayerData.metadata.isdead == false and lastSent('hospital:client:Revive', 1) ~= nil)
@@ -301,6 +301,16 @@ check('help requests are rate limited', count('hospital:client:ambulanceAlert', 
 check('admin commands need admin', commands['revive'].perm == 'admin' and commands['kill'].perm == 'admin' and commands['aheal'].perm == 'admin')
 commands['revive'].fn(0, { '21' })
 check('/revive [id] from the console', civ.PlayerData.metadata.inlaststand == false)
+
+-- ── losing items on respawn, when the server turns it on ──
+Config.WipeInventoryOnRespawn = true
+newPlayer(9, FAR)
+from(9, 'vanta-ambulancejob:server:Downed')
+from(9, 'vanta-ambulancejob:server:Died')
+advance(Config.DeathTime * 1000)
+from(9, 'vanta-ambulancejob:server:Respawn')
+check('with WipeInventoryOnRespawn, respawn takes the inventory', cleared[9] == true)
+Config.WipeInventoryOnRespawn = false
 
 realPrint(('%d passed, %d failed'):format(passes, failures))
 os.exit(failures == 0 and 0 or 1)
