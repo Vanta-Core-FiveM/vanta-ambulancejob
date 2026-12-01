@@ -1,0 +1,57 @@
+/* vanta-ambulancejob: the down / dead screen and list menus. Components come from vanta.css. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+.is-hidden { display: none !important; }
+
+/* ── death screen: bottom centre, readable over anything ── */
+.amb-death {
+    position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%);
+    animation: amb-in 0.35s var(--v-ease, ease) both;
+}
+.amb-death__card {
+    display: grid; justify-items: center; gap: 8px;
+    min-width: 340px; padding: 20px 28px 18px; text-align: center;
+    background: rgba(8, 9, 12, 0.86);
+}
+.amb-death__card h2 { margin: 0; font: 700 22px/1.1 var(--v-font); letter-spacing: -0.01em; }
+.amb-death__card p { margin: 0; font: 500 15px/1.4 var(--v-font); color: var(--v-text-2); }
+.amb-death__card p strong { color: var(--v-text); font-variant-numeric: tabular-nums; }
+.amb-death__icon {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    color: #f87171; background: rgba(248, 113, 113, 0.14); box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.35);
+    animation: amb-beat 1.4s ease-in-out infinite;
+}
+.amb-death__icon svg { width: 22px; height: 22px; }
+.amb-death__card.is-dead .amb-death__icon { color: var(--v-text-3); background: rgba(255, 255, 255, 0.06); box-shadow: 0 0 0 1px var(--v-border); animation: none; }
+
+.amb-hint { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font: 600 13px/1 var(--v-font); color: var(--v-text); }
+.amb-hint svg { width: 14px; height: 14px; }
+.amb-hint.is-ok { color: #4ade80; }
+.amb-hint.is-muted { color: var(--v-text-3); font-weight: 500; }
+.amb-key {
+    display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px;
+    font: 700 12px/1 var(--v-font); color: var(--v-text);
+    background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px var(--v-border);
+}
+.amb-hold { width: 220px; margin-top: 4px; }
+.amb-hold span { transition: width 0.9s linear; }
+
+@keyframes amb-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes amb-beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.12); } 28% { transform: scale(1); } }
+
+/* ── list menu: right side ── */
+.amb-menu { position: fixed; right: 4vw; top: 50%; transform: translateY(-50%); }
+.amb-menu__card { width: 320px; padding: 14px; background: rgba(8, 9, 12, 0.9); }
+.amb-menu__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.amb-menu__head h3 { margin: 0; font: 700 15px/1 var(--v-font); }
+.amb-menu__close { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: var(--v-text-2); cursor: pointer; }
+.amb-menu__close:hover { color: var(--v-text); background: rgba(255, 255, 255, 0.12); }
+.amb-menu__close svg { width: 14px; height: 14px; }
+.amb-menu__list { display: grid; gap: 6px; max-height: 60vh; overflow: auto; }
+.amb-menu__item {
+    display: grid; gap: 3px; padding: 11px 12px; text-align: left; border: 0; border-radius: 10px; cursor: pointer;
+    font: 600 14px/1.2 var(--v-font); color: var(--v-text); background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 0 0 1px var(--v-border);
+}
+.amb-menu__item:hover { background: var(--v-accent-soft); box-shadow: 0 0 0 1px var(--v-accent-line); }
+.amb-menu__item small { font-weight: 500; font-size: 12px; color: var(--v-text-3); }
+.amb-menu__empty { margin: 8px 0; color: var(--v-text-3); font: 500 13px var(--v-font); }

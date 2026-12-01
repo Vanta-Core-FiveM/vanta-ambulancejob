@@ -6,7 +6,7 @@ local painkillerAmount = 0
 
 local function DoBleedAlert()
     if not isDead and tonumber(isBleeding) > 0 then
-        QBCore.Functions.Notify(Lang:t('info.bleed_alert', { bleedstate = Config.BleedingStates[tonumber(isBleeding)].label }), 'error', 5000)
+        Util.Notify(Lang:t('info.bleed_alert', { bleedstate = Config.BleedingStates[tonumber(isBleeding)].label }), 'error', 5000)
     end
 end
 
@@ -34,87 +34,40 @@ end
 
 -- Events
 
-RegisterNetEvent('hospital:client:UseIfaks', function()
-    local ped = PlayerPedId()
-    QBCore.Functions.Progressbar('use_bandage', Lang:t('progress.ifaks'), 3000, false, true, {
-        disableMovement = false,
-        disableCarMovement = false,
-        disableMouse = false,
-        disableCombat = true,
-    }, {
-        animDict = 'mp_suicide',
-        anim = 'pill',
-        flags = 49,
-    }, {}, {}, function() -- Done
-        StopAnimTask(ped, 'mp_suicide', 'pill', 1.0)
-        TriggerServerEvent('hospital:server:removeIfaks')
-        TriggerEvent('qb-inventory:client:ItemBox', QBCore.Shared.Items['ifaks'], 'remove')
-        TriggerServerEvent('hud:server:RelieveStress', math.random(12, 24))
-        SetEntityHealth(ped, GetEntityHealth(ped) + 10)
-        if painkillerAmount < 3 then
-            painkillerAmount = painkillerAmount + 1
-        end
-        PainKillerLoop()
-        if math.random(1, 100) < 50 then
-            RemoveBleed(1)
-        end
-    end, function() -- Cancel
-        StopAnimTask(ped, 'mp_suicide', 'pill', 1.0)
-        QBCore.Functions.Notify(Lang:t('error.canceled'), 'error')
+-- Medical items on yourself: the server starts the use and takes the item when the bar finishes;
+-- the effect is applied here once it has (vanta-ambulancejob:client:ItemEffect).
+local ITEM_USE = {
+    ifaks = { label = 'progress.ifaks', anim = { dict = 'mp_suicide', clip = 'pill', flags = 49 } },
+    bandage = { label = 'progress.bandage', anim = { dict = 'anim@amb@business@weed@weed_inspecting_high_dry@', clip = 'weed_inspecting_high_base_inspector', flags = 49 } },
+    painkillers = { label = 'progress.painkillers', anim = { dict = 'mp_suicide', clip = 'pill', flags = 49 } },
+}
+
+RegisterNetEvent('vanta-ambulancejob:client:UseItem', function(item, duration)
+    local use = ITEM_USE[item]
+    if not use then return end
+    Util.Progress({ name = 'use_' .. item, label = Lang:t(use.label), duration = duration, anim = use.anim }, function()
+        TriggerServerEvent('vanta-ambulancejob:server:FinishItem', true)
+    end, function()
+        TriggerServerEvent('vanta-ambulancejob:server:FinishItem', false)
+        Util.Notify(Lang:t('error.canceled'), 'error')
     end)
 end)
 
-RegisterNetEvent('hospital:client:UseBandage', function()
+RegisterNetEvent('vanta-ambulancejob:client:ItemEffect', function(item)
     local ped = PlayerPedId()
-    QBCore.Functions.Progressbar('use_bandage', Lang:t('progress.bandage'), 4000, false, true, {
-        disableMovement = false,
-        disableCarMovement = false,
-        disableMouse = false,
-        disableCombat = true,
-    }, {
-        animDict = 'anim@amb@business@weed@weed_inspecting_high_dry@',
-        anim = 'weed_inspecting_high_base_inspector',
-        flags = 49,
-    }, {}, {}, function() -- Done
-        StopAnimTask(ped, 'anim@amb@business@weed@weed_inspecting_high_dry@', 'weed_inspecting_high_base_inspector', 1.0)
-        TriggerServerEvent('hospital:server:removeBandage')
-        TriggerEvent('qb-inventory:client:ItemBox', QBCore.Shared.Items['bandage'], 'remove')
-        SetEntityHealth(ped, GetEntityHealth(ped) + 10)
-        if math.random(1, 100) < 50 then
-            RemoveBleed(1)
-        end
-        if math.random(1, 100) < 7 then
-            ResetPartial()
-        end
-    end, function() -- Cancel
-        StopAnimTask(ped, 'anim@amb@business@weed@weed_inspecting_high_dry@', 'weed_inspecting_high_base_inspector', 1.0)
-        QBCore.Functions.Notify(Lang:t('error.canceled'), 'error')
-    end)
-end)
-
-RegisterNetEvent('hospital:client:UsePainkillers', function()
-    local ped = PlayerPedId()
-    QBCore.Functions.Progressbar('use_bandage', Lang:t('progress.painkillers'), 3000, false, true, {
-        disableMovement = false,
-        disableCarMovement = false,
-        disableMouse = false,
-        disableCombat = true,
-    }, {
-        animDict = 'mp_suicide',
-        anim = 'pill',
-        flags = 49,
-    }, {}, {}, function() -- Done
-        StopAnimTask(ped, 'mp_suicide', 'pill', 1.0)
-        TriggerServerEvent('hospital:server:removePainkillers')
-        TriggerEvent('qb-inventory:client:ItemBox', QBCore.Shared.Items['painkillers'], 'remove')
-        if painkillerAmount < 3 then
-            painkillerAmount = painkillerAmount + 1
-        end
-        PainKillerLoop()
-    end, function() -- Cancel
-        StopAnimTask(ped, 'mp_suicide', 'pill', 1.0)
-        QBCore.Functions.Notify(Lang:t('error.canceled'), 'error')
-    end)
+    if item == 'ifaks' then
+        SetEntityHealth(ped, math.min(GetEntityMaxHealth(ped), GetEntityHealth(ped) + 10))
+        if painkillerAmount < 3 then painkillerAmount = painkillerAmount + 1 end
+        CreateThread(PainKillerLoop)
+        if math.random(1, 100) < 50 then RemoveBleed(1) end
+    elseif item == 'bandage' then
+        SetEntityHealth(ped, math.min(GetEntityMaxHealth(ped), GetEntityHealth(ped) + 10))
+        if math.random(1, 100) < 50 then RemoveBleed(1) end
+        if math.random(1, 100) < 7 then ResetPartial() end
+    elseif item == 'painkillers' then
+        if painkillerAmount < 3 then painkillerAmount = painkillerAmount + 1 end
+        CreateThread(PainKillerLoop)
+    end
 end)
 
 -- Threads
@@ -209,7 +162,7 @@ CreateThread(function()
                         local randX = math.random() + math.random(-1, 1)
                         local randY = math.random() + math.random(-1, 1)
                         local coords = GetOffsetFromEntityInWorldCoords(player, randX, randY, 0)
-                        TriggerServerEvent('evidence:server:CreateBloodDrop', QBCore.Functions.GetPlayerData().citizenid, QBCore.Functions.GetPlayerData().metadata['bloodtype'], coords)
+                        TriggerServerEvent('evidence:server:CreateBloodDrop', Core.Functions.GetPlayerData().citizenid, Core.Functions.GetPlayerData().metadata['bloodtype'], coords)
 
                         if advanceBleedTimer >= Config.AdvanceBleedTimer then
                             ApplyBleed(1)

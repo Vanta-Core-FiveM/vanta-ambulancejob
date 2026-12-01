@@ -1,14 +1,20 @@
 Config = {}
-Config.UseTarget = GetConvar('UseTarget', 'false') == 'true' -- Use qb-target interactions (don't change this, go to your server.cfg and add setr UseTarget true)
-Config.MinimalDoctors = 2                                    -- How many players with the ambulance job to prevent the hospital check-in system from being used
-Config.DocCooldown = 1                                       -- Cooldown between doctor calls allowed, in minutes
-Config.WipeInventoryOnRespawn = true                         -- Enable or disable removing all the players items when they respawn at the hospital
-Config.RespawnAtNearestHospital = true                       -- Enable or disable respawning at the closest hospital
-Config.Helicopter = 'polmav'                                 -- Helicopter model that players with the ambulance job can use
-Config.BillCost = 2000                                       -- Price that players are charged for using the hospital check-in system
-Config.DeathTime = 300                                       -- How long the timer is for players to bleed out completely and respawn at the hospital
-Config.ReviveInterval = 360                                  -- How long the timer is for players to revive a player in laststand
-Config.MinimumRevive = 300                                   -- How long the timer is for players to revive a player in laststand
+Config.UseTarget = GetConvar('UseTarget', 'false') == 'true' -- Use vanta-target interactions (set `setr UseTarget true` in server.cfg rather than changing this)
+Config.MinimalDoctors = 2              -- With this many EMS on duty, hospital check-in calls a doctor instead of treating you
+Config.DocCooldown = 1                 -- Minutes between doctor calls from a check-in desk
+Config.WipeInventoryOnRespawn = true   -- Respawning at the hospital (after dying) takes everything you carry
+Config.RespawnAtNearestHospital = true -- Respawn at the closest hospital (otherwise the first one)
+Config.Helicopter = 'polmav'           -- Helicopter model EMS can take from the helipads
+Config.BillCost = 2000                 -- Bill for checking in or respawning at a hospital (taken from the bank)
+Config.Society = 'ambulance'           -- Society account the bills go to (needs a banking resource with an AddMoney export; skipped without one)
+Config.BankingResource = 'qb-banking'  -- That banking resource
+Config.DeathTime = 300                 -- Seconds after dying before you can respawn at the hospital
+Config.ReviveInterval = 360            -- Seconds you can be down (last stand) before you bleed out
+Config.MinimumRevive = 300             -- Once your last-stand time left drops below this, you can call for help and others can help you up
+Config.ReviveDistance = 3.0            -- How close you must be to revive, treat or check someone (checked on the server)
+Config.CivilianReviveTime = { 30, 60 } -- Seconds it takes someone without the EMS job to help you up (with a first aid kit)
+Config.EmsReviveTime = 5               -- Seconds it takes EMS to revive someone
+Config.TreatTime = 5                   -- Seconds it takes EMS to treat wounds
 Config.PainkillerInterval = 60                               -- Set the length of time painkillers last (per one)
 Config.HealthDamage = 5                                      -- Minumum damage done to health before checking for injuries
 Config.ArmorDamage = 5                                       -- Minumum damage done to armor before checking for injuries
@@ -474,4 +480,3 @@ Config.VehicleSettings = { -- Enable or disable vehicle extras when pulling them
     }
 }
 
-Config.Medal = { Enabled = true } -- Asks Medal.tv to save a clip when a player goes down, set to false to opt your server out

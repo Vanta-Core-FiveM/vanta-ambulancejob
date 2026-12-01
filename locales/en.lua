@@ -11,7 +11,9 @@ local Translations = {
         not_enough_money = 'You don\'t have enough money on you...',
         cant_help = 'You can\'t help this person...',
         not_ems = 'You are not EMS or not signed in',
-        not_online = 'Player Not Online'
+        not_online = 'Player Not Online',
+        doctor_already_called = 'A doctor has already been called',
+        slow_down = 'Wait a little before sending another report',
     },
     success = {
         revived = 'You revived a person',
@@ -57,10 +59,13 @@ local Translations = {
         pain_level = 'Set Yours or A Players Pain Level (Admin Only)',
         kill = 'Kill A Player or Yourself (Admin Only)',
         heal_player_a = 'Heal A Player or Yourself (Admin Only)',
+        doctor_called = 'A doctor has been called',
+        prison_infirmary = 'Prison Infirmary',
     },
     mail = {
         subject = 'Hospital Costs',
-        message = 'Dear %{gender} %{lastname}, <br /><br />Hereby you received an email with the costs of the last hospital visit.<br />The final costs have become: <strong>$%{costs}</strong><br /><br />We wish you a quick recovery!'
+        message = 'Dear %{gender} %{lastname}, <br /><br />Hereby you received an email with the costs of the last hospital visit.<br />The final costs have become: <strong>$%{costs}</strong><br /><br />We wish you a quick recovery!',
+        text = 'Your hospital bill of $%{costs} has been taken from your bank account. We wish you a quick recovery!',
     },
     states = {
         irritated = 'irritated',
@@ -76,6 +81,8 @@ local Translations = {
         amb_vehicles = 'Ambulance Vehicles',
         status = 'Health Status',
         close = '⬅ Close Menu',
+        treat = 'Treat wounds',
+        treat_sub = 'Uses a bandage',
     },
     text = {
         pstash_button = '[E] - Personal stash',
@@ -94,7 +101,9 @@ local Translations = {
         call = 'Call',
         check_in = '[E] Check in',
         check = 'Check In',
-        lie_bed = '[E] - To lie in bed'
+        lie_bed = '[E] - To lie in bed',
+        lie_bed_target = 'Lie in bed',
+        elevator = 'Take the elevator',
     },
     body = {
         head = 'Head',
@@ -120,6 +129,7 @@ local Translations = {
         revive = 'Reviving Person...',
         healing = 'Healing Wounds...',
         checking_in = 'Checking in...',
+        cancel_hint = '[X] Cancel',
     },
     logs = {
         death_log_title = '%{playername} (%{playerid}) is dead',

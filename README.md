@@ -1,49 +1,84 @@
-# qb-ambulancejob
-EMS Job and Death/Wound Logic for QB-Core Framework :ambulance:
+# vanta-ambulancejob
 
-## Dependencies
-- [qb-core](https://github.com/qbcore-framework/qb-core) (Required)
-- [qb-phone](https://github.com/qbcore-framework/qb-phone) (Required)
-- [qb-target](https://github.com/BerkieBb/qb-target) (Optional)
-- [PolyZone](https://github.com/mkafrin/PolyZone) (Required)
+Health, injuries, death and the EMS job for [Vanta Core](https://github.com/Vanta-Core-FiveM/vanta-core). Forked from qb-ambulancejob.
 
-# Server.cfg Convar Update
-- Global DrawTextUi Option
+- **Going down:** a hard hit puts you in last stand. You can be helped up, and after a while you can call
+  for help (G). Bleed out and you die.
+- **Dying:** a timer runs, then holding E respawns you in a bed at the nearest hospital, for a bill. You
+  lose what you carried (configurable). Down or dead players stay that way after a relog.
+- **Injuries:** wounds on each body part, bleeding, limping, blackouts. Bandages, IFAKs and painkillers.
+- **Hospitals:** check in at the desk to be treated for a bill (or a doctor is called when enough EMS are on
+  duty), lie in a bed.
+- **EMS job:** duty, personal locker, ambulances and a helicopter, the hospital elevator, revive (`/revivep`),
+  treat (`/heal`) and check (`/status`) patients, and alerts with blips when someone goes down (`/911e`).
+- **Admin:** `/revive [id]`, `/aheal [id]`, `/kill [id]`, `/setpain [id]`, and txAdmin's heal button.
+
+The down/dead screen and the menus use the Vanta UI. No PolyZone, qb-menu or progressbar needed.
+
+## Requirements
+
+- [vanta-core](https://github.com/Vanta-Core-FiveM/vanta-core) and [oxmysql](https://github.com/overextended/oxmysql)
+- [vanta-inventory](https://github.com/Vanta-Core-FiveM/vanta-inventory) (or qb-inventory)
+
+### Optional
+
+- [vanta-target](https://github.com/Vanta-Core-FiveM/vanta-target): with `setr UseTarget true`, desks, beds and
+  EMS points use target instead of [E] prompts
+- [vanta-phone](https://github.com/Vanta-Core-FiveM/vanta-phone): hospital bills arrive as a text
+- A banking resource with an `AddMoney(account, amount, reason)` export (`Config.BankingResource`): bills go to
+  the `ambulance` society account. Without one they're just taken from the patient.
+
+## Installation
+
+Put this folder in your `resources` directory and add, after `vanta-core`:
+
+```cfg
+ensure vanta-ambulancejob
 ```
-setr UseTarget false
-``` 
 
-- Global Target Option
+It also answers to the `qb-ambulancejob` name, and turns off spawnmanager's automatic respawn (which
+otherwise brings you back as a random character when you die).
+
+Settings are in `config.lua`; hospitals, beds, garages and the other locations in `Config.Locations`.
+
+## Security
+
+The server decides. It tracks who is down or dead and runs its own respawn timer, picks beds, checks the
+check-in desk distance, counts doctors from real job data, and bills. Reviving or treating someone is
+started and finished on the server: it checks the distance (`Config.ReviveDistance`), the job, the
+patient's state, the item, and the time it took. Medical items are timed the same way. The EMS locker and
+vehicles check the job, duty, grade and location, and vehicles are spawned by the server.
+
+### Changes from qb-ambulancejob
+
+Removed because any client could misuse them: `hospital:server:SendToBed` and `RespawnAtHospital`
+(revive yourself, skip the timer), `SetDeathStatus` / `SetLaststandStatus` (escape death by relogging),
+`resetHungerThirst` (free food), `AddDoctor` / `RemoveDoctor` (fake the doctor count and lock check-in),
+`ambulanceAlert` (spam EMS with any text), `RevivePlayer` and `TreatWounds` (revive or heal anyone, anywhere),
+`removeBandage` / `removeIfaks` / `removePainkillers`, and the auto-ban on a failed revive. Other resources
+can use the exports: `Revive(source)`, `IsDown(source)`, `GetState(source)`, `GetDoctorCount()`.
+
+Also removed: the Medal.tv clip helper.
+
+## Testing
+
+```sh
+lua tools/test_server.lua
 ```
-setr UseTarget true
-```
 
+Runs the server code against fake natives (48 checks: dying and respawning, check-in, beds, revives,
+treatment, items, the locker, vehicles, alerts, admin commands).
 
-# Medal Clip Capture
+## Credits
 
-Asks [Medal](https://medal.tv) to save a clip when a player goes down, so players can catch their funny
-deaths. **This is enabled by default.** There is nothing to configure to use it.
+Based on qb-ambulancejob by the QBCore Framework team and contributors; their history is kept in this repository's git log.
 
-It only does anything for players who already have Medal installed and running. The clip is cut from the
-replay buffer Medal is already keeping and saved to that player's own Medal library, tagged `qbcore` so they
-can search for it. Neither your server nor QBCore receives the clip, and this resource uploads nothing
-itself, but Medal may sync the clip to its own servers depending on the player's Medal account and settings,
-the same as any other clip Medal captures.
+## License
 
-To turn it off for your server, set this in `config.lua`:
+    vanta-ambulancejob
+    Copyright (C) 2026 Vanta Core contributors
 
-```lua
-Config.Medal = { Enabled = false }
-```
-
-Medal listens on the player's own machine, so the request is sent from the client through a hidden NUI frame
-(`html/medal.js`) rather than from the server. It is fire and forget, nothing is reported back, and players
-without Medal running just get a request that goes nowhere. Everything else is hardcoded in
-`client/medal.lua`.
-
-# License
-
-    QBCore Framework
+    Based on qb-ambulancejob, QBCore Framework
     Copyright (C) 2021 Joshua Eger
 
     This program is free software: you can redistribute it and/or modify
