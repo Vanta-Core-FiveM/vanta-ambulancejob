@@ -463,7 +463,15 @@ end)
 local function spawnFor(src, model, spot, platePrefix)
     local veh = Core.Functions.SpawnVehicle(src, model, spot, true)
     if not veh or not DoesEntityExist(veh) then return nil end
-    SetVehicleNumberPlateText(veh, platePrefix .. tostring(math.random(1000, 9999)))
+    local plate = platePrefix .. tostring(math.random(1000, 9999))
+    SetVehicleNumberPlateText(veh, plate)
+    -- keys come from the server (vanta-vehiclekeys refuses keys a client asks for on its own)
+    for _, keys in ipairs({ 'vanta-vehiclekeys', 'qb-vehiclekeys' }) do
+        if GetResourceState(keys) == 'started' then
+            pcall(function() exports[keys]:GiveKeys(src, plate) end)
+            break
+        end
+    end
     return NetworkGetNetworkIdFromEntity(veh)
 end
 
