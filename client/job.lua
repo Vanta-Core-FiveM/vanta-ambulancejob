@@ -64,7 +64,7 @@ local function setupVehicle(netId, model)
     if veh == 0 then return end
     local settings = Config.VehicleSettings[model]
     if settings and settings.extras then Core.Shared.SetDefaultVehicleExtras(veh, settings.extras) end
-    for _, fuel in ipairs({ 'LegacyFuel', 'cdn-fuel', 'ps-fuel', 'qb-fuel' }) do
+    for _, fuel in ipairs({ 'vanta-fuel', 'LegacyFuel', 'cdn-fuel', 'ps-fuel', 'qb-fuel' }) do
         if GetResourceState(fuel) == 'started' then
             pcall(function() exports[fuel]:SetFuel(veh, 100.0) end)
             break
